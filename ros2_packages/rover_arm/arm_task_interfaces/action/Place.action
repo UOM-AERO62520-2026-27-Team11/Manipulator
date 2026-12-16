@@ -1,0 +1,11 @@
+# 把夹着的物体放到指定地点（例如垃圾桶），然后收回搬运姿态。
+#
+# location：放置地点的名字，对应 config/arm_params.yaml 里 place_poses 下的一项。
+#   目前支持："bin"
+string location
+---
+bool success
+string message
+---
+# 反馈：例如 "moving_to_drop" "opening_gripper" "stowing"
+string stage

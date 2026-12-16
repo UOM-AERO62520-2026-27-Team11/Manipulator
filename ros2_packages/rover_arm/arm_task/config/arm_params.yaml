@@ -1,0 +1,39 @@
+# 机械臂参数 + 标定值（纳入版本控制，改了要 commit 并写明原因）
+# 单位：长度米、角度"度"（关节角，和 pymycobot 一致）、速度比例 0~1
+# 每个参数都有范围校验，超出范围节点会直接报错退出，不会带着错误参数去动真机。
+
+/**/arm_driver:
+  ros__parameters:
+    fake_hardware: false        # true = 不连串口，只打印（launch 里可用 fake_hardware:=true 覆盖）
+    port: /dev/ttyAMA0
+    baud: 1000000
+    joint_speed: 50             # 真机关节速度 1~100
+    send_period: 0.05           # 最快 20 Hz 发一次关节角
+    gripper_speed: 70           # 1~100
+    gripper_torque: 900         # 150~980
+    gripper_squeeze: 5          # 比"刚碰到物体"再紧多少；gripper_test.py 实测 5 可以一直夹紧
+    gripper_contact_wait: 1.2   # 闭合后多久读接触位置（秒），必须 < 约 4 秒的堵转保护时间
+    gripper_keep_period: 2.0    # 每隔几秒补发一次保持目标
+
+/**/arm_task_server:
+  ros__parameters:
+    max_reach: 0.24             # 地面目标离底座中心最远多少米（仿真实测：0.24 各方向都能抓，0.25 右侧失败）
+    tf_timeout: 0.5             # 等 TF 的最长时间（秒）
+
+    pick:
+      flange_z_at_floor: 0.100  # ⭐ 标定：张开的指尖刚碰地面时法兰的高度（用 ~/tests/pick_and_hold.py --calibrate 测）
+      grasp_clearance: 0.015    # 抓取时指尖离地空隙
+      approach: 0.08            # 预抓取点比抓取点高多少
+      claw_yaw_offset_deg: -135.0  # 标定：夹爪安装角（真机验证 J1=0 时 J6=+45° 爪子与手臂平行）
+      speed: 0.2
+      hold_speed: 0.15
+      line_speed: 0.1
+      nuc_zone_top: 0.13        # ⭐ 后方 NUC 禁区高度（量一下）
+      nuc_zone_front_x: -0.08   # ⭐ NUC 前沿离底座中心多远（负数 = 在后方，量一下）
+      carry_pose: [90.0, 90.0, 90.0, -90.0, 0.0]   # 搬运姿态 J1~J5：右侧、夹爪朝上
+      gripper_box: [0.09, 0.09, 0.09]              # 夹爪碰撞盒（米）
+
+    # 放置位：名字 → 6 个关节角（度）。导航到垃圾桶后调用 place，location 填这里的名字
+    place_names: ["bin"]
+    place_poses:
+      bin: [0.0, -30.0, -30.0, -30.0, 0.0, 0.0]   # ⭐ 待标定：夹爪在车前方高处朝下（仿真验证无碰撞）

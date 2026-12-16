@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+install/
+log/
+
+# AI briefing file, kept locally only
+PROJECT_CONTEXT.md

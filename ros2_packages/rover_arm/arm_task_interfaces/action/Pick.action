@@ -1,0 +1,16 @@
+# 抓取地面上的一个物体，然后收到搬运姿态。
+# 单位遵守 REP-103：米。
+#
+# target：物体在地面上的位置。
+#   - header.frame_id 可以是 "g_base"（机械臂底座）或任何 TF 里能转换到 g_base 的坐标系
+#     （比如车的 "base_link"，需要 launch 里的安装位置 TF 正确）。
+#   - 只用 x、y；z 被忽略（假设物体放在和车面同一高度的地面上）。
+#   - header.stamp 填 0 表示用最新的 TF。
+geometry_msgs/PointStamped target
+---
+# 结果
+bool success
+string message
+---
+# 反馈：当前阶段，例如 "moving_above" "descending" "closing_gripper" "lifting" "stowing"
+string stage
